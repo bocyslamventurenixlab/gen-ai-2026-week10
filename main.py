@@ -87,7 +87,7 @@ class SecurityAgent:
                 f"{query}"
             )
             response = client.chat.completions.create(
-                model="nvidia/nemotron-3-ultra-550b-a55b:free",
+                model="nvidia/nemotron-3.5-super-vl:free",
                 messages=[{"role": "user", "content": prompt}]
             )
             return "YES" not in response.choices[0].message.content.upper()
@@ -194,7 +194,7 @@ class AnalystAgent:
         try:
             print(f"[Analyst] Sending to LLM with prompt length: {len(system_prompt)}")
             response = client.chat.completions.create(
-                model="nvidia/nemotron-3-ultra-550b-a55b:free",
+                model="nvidia/nemotron-3.5-super-vl:free",
                 messages=[
                     {"role": "system", "content": system_prompt}, 
                     {"role": "user", "content": query}
