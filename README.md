@@ -280,6 +280,9 @@ pip install -r requirements.txt
 - Ensure OPENROUTER_API_KEY is valid
 - Check OpenRouter account has available credits
 
+**PDF upload fails with "no extractable text":**
+- The uploader supports text-based PDFs. Scanned/image-only PDFs need OCR before uploading.
+
 ### Frontend Issues
 
 **Port 5173 already in use:**

@@ -43,7 +43,7 @@ const App = () => {
     if (!files || files.length === 0) return;
 
     // Validate all files are PDFs
-    const invalidFiles = Array.from(files).filter(f => !f.name.endsWith('.pdf'));
+    const invalidFiles = Array.from(files).filter(f => !f.name.toLowerCase().endsWith('.pdf'));
     if (invalidFiles.length > 0) {
       setUploadStatus(`Only PDF files are allowed. Invalid: ${invalidFiles.map(f => f.name).join(', ')}`);
       return;
@@ -68,10 +68,10 @@ const App = () => {
           });
 
           if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+            const errorData = await res.json().catch(() => ({}));
+            throw new Error(errorData.detail || `HTTP ${res.status}`);
           }
 
-          const data = await res.json();
           successCount++;
           setUploadStatus(`Uploading ${files.length} file(s)... (${successCount}/${files.length} done)`);
         } catch (err) {
@@ -84,8 +84,10 @@ const App = () => {
 
       if (failedFiles.length === 0) {
         setUploadStatus(`✓ All ${successCount} file(s) uploaded successfully!`);
+      } else if (successCount === 0) {
+        setUploadStatus(`✗ Upload failed: ${failedFiles.join(', ')}`);
       } else {
-        setUploadStatus(`✓ ${successCount}/${files.length} uploaded. Failed: ${failedFiles.join(', ')}`);
+        setUploadStatus(`⚠ ${successCount}/${files.length} uploaded. Failed: ${failedFiles.join(', ')}`);
       }
 
       // Clear status after 3 seconds
@@ -179,7 +181,7 @@ const App = () => {
                 </span>
               </label>
               {uploadStatus && (
-                <p className={`text-xs mt-2 p-2 rounded ${uploadStatus.startsWith('✓') ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
+                <p className={`text-xs mt-2 p-2 rounded ${uploadStatus.startsWith('✓') ? 'bg-green-900/30 text-green-400' : uploadStatus.startsWith('⚠') ? 'bg-yellow-900/30 text-yellow-400' : 'bg-red-900/30 text-red-400'}`}>
                   {uploadStatus}
                 </p>
               )}

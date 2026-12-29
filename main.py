@@ -273,13 +273,22 @@ def root():
 @app.post("/upload")
 def upload_pdf(file: UploadFile = File(...)):
     """Handles PDF upload, text extraction, REAL embedding, and storage."""
-    if not file.filename.endswith(".pdf"):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDFs allowed.")
     
     try:
         # 1. Extract Text
         reader = PdfReader(file.file)
-        full_text = "".join([page.extract_text() + "\n" for page in reader.pages])
+        full_text = "\n".join(
+            text
+            for page in reader.pages
+            if (text := page.extract_text())
+        )
+        if not full_text.strip():
+            raise HTTPException(
+                status_code=400,
+                detail="The PDF contains no extractable text.",
+            )
 
         # 2. Save Document Record
         doc_resp = supabase.table("documents").insert({"title": file.filename}).execute()
@@ -304,6 +313,8 @@ def upload_pdf(file: UploadFile = File(...)):
         supabase.table("embeddings").insert(embedding_data).execute()
 
         return {"message": "Upload & Embedding successful", "document_id": doc_id}
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error during upload: {e}")
         raise HTTPException(status_code=500, detail=str(e))
